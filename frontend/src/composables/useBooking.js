@@ -3,7 +3,7 @@ import { bookingApi } from "../api/bookings.js";
 import { useCountdown } from "./useCountdown.js";
 
 export function useBooking() {
-  const selectedSeats = ref([]); 
+  const selectedSeats = ref([]);
   const isLocked = ref(false);
   const loading = ref(false);
   const message = ref("");
@@ -45,6 +45,7 @@ export function useBooking() {
       startCountdown(res.data.expiresIn, onLockExpired);
       message.value = "";
     } catch (e) {
+      selectedSeats.value = [];
       message.value = e.response?.data?.error || "Failed to lock seats";
       messageType.value = "error";
     } finally {
@@ -85,6 +86,24 @@ export function useBooking() {
     showPaymentModal.value = false;
   }
 
+  async function cancelLock() {
+    loading.value = true;
+    try {
+      await bookingApi.cancel(selectedSeats.value.map((s) => s.id));
+      stopCountdown();
+      showPaymentModal.value = false;
+      isLocked.value = false;
+      selectedSeats.value = [];
+      message.value = "Booking cancelled";
+      messageType.value = "error";
+    } catch (e) {
+      message.value = e.response?.data?.error || "Cancel failed";
+      messageType.value = "error";
+    } finally {
+      loading.value = false;
+    }
+  }
+
   return {
     selectedSeats,
     isLocked,
@@ -100,5 +119,6 @@ export function useBooking() {
     lockSeats,
     confirmBooking,
     closeModal,
+    cancelLock,
   };
 }

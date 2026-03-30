@@ -66,7 +66,13 @@
 
         <!-- Actions -->
         <div class="actions">
-          <button @click="$emit('close')" class="btn-cancel">Cancel</button>
+          <button
+            @click="$emit('cancel')"
+            :disabled="cancelling || loading"
+            class="btn-cancel"
+          >
+            {{ cancelling ? "Cancelling..." : "Cancel" }}
+          </button>
           <button @click="handlePay" :disabled="loading" class="btn-pay">
             <span v-if="loading" class="spinner"></span>
             {{ loading ? "Processing..." : `Pay ฿${totalPrice}` }}
@@ -88,8 +94,9 @@ const props = defineProps({
   loading: { type: Boolean, default: false },
   countdown: { type: Number, default: 0 },
   isRunning: { type: Boolean, default: false },
+  cancelling: { type: Boolean, default: false },
 });
-const emit = defineEmits(["confirm", "close"]);
+const emit = defineEmits(["confirm", "close", "cancel"]);
 
 const card = reactive({ number: "", expiry: "", cvv: "", name: "" });
 const error = ref("");

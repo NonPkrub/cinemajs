@@ -25,7 +25,7 @@ export default async function bookingRoutes(app) {
     {
       preHandler: authenticate,
       schema: {
-        tags: ["Bookings"],
+        tags: ["Bookings"], 
         summary: "Confirm booking (mock payment)",
         security: [{ bearerAuth: [] }],
         body: {
@@ -36,6 +36,25 @@ export default async function bookingRoutes(app) {
       },
     },
     bookingHandler.confirm,
+  );
+
+  // route.js
+  app.post(
+    "/cancel",
+    {
+      preHandler: authenticate,
+      schema: {
+        tags: ["Bookings"],
+        summary: "Cancel seat lock",
+        security: [{ bearerAuth: [] }],
+        body: {
+          type: "object",
+          properties: { seatIds: { type: "array", items: { type: "string" } } },
+          required: ["seatIds"],
+        },
+      },
+    },
+    bookingHandler.cancelLock,
   );
 
   app.get(

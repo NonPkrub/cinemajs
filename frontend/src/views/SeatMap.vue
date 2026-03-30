@@ -37,8 +37,10 @@
       :loading="booking.loading.value"
       :countdown="booking.countdown.value"
       :isRunning="booking.isRunning.value"
+      :cancelling="booking.loading.value"
       @confirm="handleConfirm"
-      @close="booking.closeModal"
+      @close="handleClose"
+      @cancel="handleCancel"
     />
   </div>
 </template>
@@ -71,6 +73,15 @@ const startTime = ref("");
 
 async function handleProceed() {
   await booking.lockSeats();
+}
+
+async function handleClose() {
+  booking.showPaymentModal.value = false;
+}
+
+async function handleCancel() {
+  await booking.cancelLock();
+  booking.showPaymentModal.value = false;
 }
 
 function formatTime(iso) {

@@ -35,4 +35,15 @@ export const bookingHandler = {
   async myBookings(req) {
     return bookingService.getMyBookings(req.user.id);
   },
+
+  async cancelLock(req, reply) {
+    const { seatIds } = req.body || {};
+    if (!seatIds?.length)
+      return reply.status(400).send({ error: "seatIds required" });
+    try {
+      return await bookingService.cancelLock(req.user.id, seatIds);
+    } catch (err) {
+      return handleError(reply, err);
+    }
+  },
 };
